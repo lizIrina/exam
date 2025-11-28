@@ -1,0 +1,24 @@
+version: "3.8"
+services:
+  irina:
+    image: ghcr.io/lizirina/irina:3.0.0
+    deploy:
+      replicas: 1
+      labels:
+        - "traefik.enable=true"
+        - "traefik.http.routers.irina.entrypoints=http"
+        - "traefik.http.routers.irina.rule=Host(`irina.byronrm.com`)"
+        - "traefik.http.middlewares.irina-https-redirect.redirectscheme.scheme=https"
+        - "traefik.http.routers.irina.middlewares=irina-https-redirect"
+        - "traefik.http.routers.irina-secure.entrypoints=https"
+        - "traefik.http.routers.irina-secure.rule=Host(`irina.byronrm.com`)"
+        - "traefik.http.routers.irina-secure.tls=true"
+        - "traefik.http.routers.irina-secure.tls.certresolver=http"
+        - "traefik.http.routers.irina-secure.service=irina"
+        - "traefik.http.services.irina.loadbalancer.server.port=3000"
+        - "traefik.docker.network=traefik-public"
+    networks:
+      - traefik-public
+networks:
+  traefik-public:
+    external: true
